@@ -1,0 +1,4 @@
+cl\iplacex\marketplace\adapter\ContentEnricher.class
+cl\iplacex\marketplace\adapter\JmsProducer.class
+cl\iplacex\marketplace\adapter\MarketplaceAdapterApp.class
+cl\iplacex\marketplace\adapter\MarketplaceClient.class

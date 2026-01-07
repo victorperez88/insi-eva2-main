@@ -1,0 +1,145 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Modelo Canónico de Pedidos - TechNova SpA",
+  "description": "Formato unificado para pedidos provenientes de TiendaWeb y Marketplace",
+  "type": "object",
+  "required": ["idPedido", "fechaPedido", "origen", "cliente", "direccionEntrega", "items", "montos"],
+  "properties": {
+    "idPedido": {
+      "type": "string",
+      "description": "Identificador único del pedido (UUID)"
+    },
+    "fechaPedido": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Fecha y hora del pedido en formato ISO 8601"
+    },
+    "origen": {
+      "type": "string",
+      "enum": ["TIENDAWEB", "MARKETPLACE"],
+      "description": "Sistema de origen del pedido"
+    },
+    "cliente": {
+      "type": "object",
+      "required": ["nombre", "apellido", "rut"],
+      "properties": {
+        "nombre": {
+          "type": "string",
+          "description": "Nombre del cliente"
+        },
+        "apellido": {
+          "type": "string",
+          "description": "Apellido del cliente"
+        },
+        "rut": {
+          "type": "string",
+          "description": "RUT del cliente (formato: 12.345.678-9)"
+        },
+        "telefono": {
+          "type": "string",
+          "description": "Teléfono de contacto (opcional)"
+        }
+      }
+    },
+    "direccionEntrega": {
+      "type": "object",
+      "required": ["calle", "numero", "comuna"],
+      "properties": {
+        "calle": {
+          "type": "string",
+          "description": "Nombre de la calle"
+        },
+        "numero": {
+          "type": "string",
+          "description": "Número de la dirección"
+        },
+        "comuna": {
+          "type": "string",
+          "description": "Comuna"
+        },
+        "ciudad": {
+          "type": "string",
+          "description": "Ciudad o región (opcional)"
+        }
+      }
+    },
+    "items": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["nombreProducto", "cantidad", "precioUnitario", "subtotal"],
+        "properties": {
+          "sku": {
+            "type": "string",
+            "description": "Código SKU del producto (si está disponible)"
+          },
+          "nombreProducto": {
+            "type": "string",
+            "description": "Nombre del producto"
+          },
+          "cantidad": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Cantidad de unidades"
+          },
+          "precioUnitario": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Precio unitario del producto"
+          },
+          "subtotal": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Subtotal de la línea (cantidad × precioUnitario)"
+          }
+        }
+      }
+    },
+    "montos": {
+      "type": "object",
+      "required": ["subtotal", "total", "moneda"],
+      "properties": {
+        "subtotal": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Suma de todos los items"
+        },
+        "costoEnvio": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Costo de envío (si aplica)"
+        },
+        "comisionMarketplace": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Comisión del marketplace (si aplica)"
+        },
+        "total": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Monto total del pedido"
+        },
+        "moneda": {
+          "type": "string",
+          "default": "CLP",
+          "description": "Código de moneda ISO 4217"
+        }
+      }
+    },
+    "metadatos": {
+      "type": "object",
+      "properties": {
+        "idOriginal": {
+          "type": "string",
+          "description": "ID del pedido en el sistema origen"
+        },
+        "fechaProcesamiento": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Fecha de procesamiento del mensaje"
+        }
+      }
+    }
+  }
+}

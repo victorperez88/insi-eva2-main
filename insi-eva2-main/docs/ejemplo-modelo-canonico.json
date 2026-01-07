@@ -1,0 +1,37 @@
+{
+  "idPedido": "550e8400-e29b-41d4-a716-446655440000",
+  "fechaPedido": "2026-01-05T15:32:20",
+  "origen": "MARKETPLACE",
+  "cliente": {
+    "nombre": "Sofía",
+    "apellido": "Salazar",
+    "rut": "10.107.669-5",
+    "telefono": null
+  },
+  "direccionEntrega": {
+    "calle": "Merced",
+    "numero": "3122",
+    "comuna": "Vitacura",
+    "ciudad": "Región Metropolitana"
+  },
+  "items": [
+    {
+      "sku": null,
+      "nombreProducto": "Lavadora Carga Frontal",
+      "cantidad": 3,
+      "precioUnitario": 308714.00,
+      "subtotal": 926142.00
+    }
+  ],
+  "montos": {
+    "subtotal": 926142.00,
+    "costoEnvio": 4000.00,
+    "comisionMarketplace": 92614.20,
+    "total": 930142.00,
+    "moneda": "CLP"
+  },
+  "metadatos": {
+    "idOriginal": "17e67d82-8064-4075-b1fd-06b1265adc0a",
+    "fechaProcesamiento": "2026-01-05T15:35:00"
+  }
+}

@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Configuración de ActiveMQ Artemis para Evaluación INSI EVA2
+  Autor: Victor Pérez
+
+  Este archivo debe copiarse a: <broker-instance>/etc/broker.xml
+
+  Define las colas (queues) necesarias para la arquitectura de integración:
+  - vpe_web_pedidos: Pedidos de TiendaWeb en XML
+  - vpe_mkp_pedidos: Pedidos de Marketplace en JSON enriquecido
+  - vpe_pedidos: Pedidos en Modelo Canónico (destino final)
+-->
+
+<configuration xmlns="urn:activemq" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+               xsi:schemaLocation="urn:activemq /schema/artemis-configuration.xsd">
+
+   <core xmlns="urn:activemq:core">
+
+      <name>broker-insi-eva2</name>
+
+      <persistence-enabled>true</persistence-enabled>
+
+      <!-- Directorio de datos -->
+      <bindings-directory>./data/bindings</bindings-directory>
+      <journal-directory>./data/journal</journal-directory>
+      <large-messages-directory>./data/largemessages</large-messages-directory>
+      <paging-directory>./data/paging</paging-directory>
+
+      <!-- Acceptors para conexiones -->
+      <acceptors>
+         <!-- Acceptor TCP estándar en puerto 61616 -->
+         <acceptor name="artemis">tcp://0.0.0.0:61616?tcpSendBufferSize=1048576;tcpReceiveBufferSize=1048576;protocols=CORE,AMQP,STOMP,HORNETQ,MQTT,OPENWIRE;useEpoll=true;amqpCredits=1000;amqpLowCredits=300</acceptor>
+
+         <!-- Acceptor para consola web -->
+         <acceptor name="amqp">tcp://0.0.0.0:5672?tcpSendBufferSize=1048576;tcpReceiveBufferSize=1048576;protocols=AMQP;useEpoll=true;amqpCredits=1000;amqpMinCredits=300</acceptor>
+
+         <!-- Acceptor para STOMP -->
+         <acceptor name="stomp">tcp://0.0.0.0:61613?tcpSendBufferSize=1048576;tcpReceiveBufferSize=1048576;protocols=STOMP;useEpoll=true</acceptor>
+      </acceptors>
+
+      <!-- Security Settings -->
+      <security-settings>
+         <security-setting match="#">
+            <permission type="createNonDurableQueue" roles="amq"/>
+            <permission type="deleteNonDurableQueue" roles="amq"/>
+            <permission type="createDurableQueue" roles="amq"/>
+            <permission type="deleteDurableQueue" roles="amq"/>
+            <permission type="createAddress" roles="amq"/>
+            <permission type="deleteAddress" roles="amq"/>
+            <permission type="consume" roles="amq"/>
+            <permission type="browse" roles="amq"/>
+            <permission type="send" roles="amq"/>
+            <permission type="manage" roles="amq"/>
+         </security-setting>
+      </security-settings>
+
+      <!-- Address Settings -->
+      <address-settings>
+         <address-setting match="#">
+            <dead-letter-address>DLQ</dead-letter-address>
+            <expiry-address>ExpiryQueue</expiry-address>
+            <redelivery-delay>0</redelivery-delay>
+            <max-size-bytes>10485760</max-size-bytes>
+            <page-size-bytes>2097152</page-size-bytes>
+            <message-counter-history-day-limit>10</message-counter-history-day-limit>
+            <address-full-policy>PAGE</address-full-policy>
+            <auto-create-queues>true</auto-create-queues>
+            <auto-create-addresses>true</auto-create-addresses>
+            <auto-create-jms-queues>true</auto-create-jms-queues>
+            <auto-create-jms-topics>true</auto-create-jms-topics>
+         </address-setting>
+      </address-settings>
+
+      <!-- Definición de Addresses y Queues -->
+      <addresses>
+
+         <!-- Cola DLQ (Dead Letter Queue) para mensajes fallidos -->
+         <address name="DLQ">
+            <anycast>
+               <queue name="DLQ" />
+            </anycast>
+         </address>
+
+         <!-- Cola de Expiración -->
+         <address name="ExpiryQueue">
+            <anycast>
+               <queue name="ExpiryQueue" />
+            </anycast>
+         </address>
+
+         <!-- ===========================================
+              COLAS DE LA EVALUACIÓN - Victor Pérez (vpe)
+              =========================================== -->
+
+         <!-- Cola para pedidos de TiendaWeb (XML) -->
+         <address name="vpe_web_pedidos">
+            <anycast>
+               <queue name="vpe_web_pedidos">
+                  <durable>true</durable>
+               </queue>
+            </anycast>
+         </address>
+
+         <!-- Cola para pedidos de Marketplace (JSON enriquecido) -->
+         <address name="vpe_mkp_pedidos">
+            <anycast>
+               <queue name="vpe_mkp_pedidos">
+                  <durable>true</durable>
+               </queue>
+            </anycast>
+         </address>
+
+         <!-- Cola para pedidos en Modelo Canónico (JSON unificado) -->
+         <address name="vpe_pedidos">
+            <anycast>
+               <queue name="vpe_pedidos">
+                  <durable>true</durable>
+               </queue>
+            </anycast>
+         </address>
+
+      </addresses>
+
+   </core>
+
+</configuration>
